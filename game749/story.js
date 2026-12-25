@@ -118,11 +118,11 @@ const story = (() => {
     scene("roll", 14, "第五名队员", "旁白",
       "四个人齐声答到。第五声从你喉咙里响起。你低头看向证件，相片上的人正伸手捂住你的嘴。",
       { label: "重新开始", next: "bridge", effects: { restart: true } },
-      { label: "调查另一条线索：号码", next: "numbers", effects: {} }, "danger", "complete"),
+      { label: "调查号码线索", next: "numbers", effects: {} }, "danger", "complete"),
     scene("address", 14, "水亭巷五号", "旁白",
       "信号来自你的胸腔。那枚阵眼又亮了起来。里面有人敲了九下，停了停，等你敲最后一下。",
       { label: "重新开始", next: "bridge", effects: { restart: true } },
-      { label: "调查另一条线索：来电", next: "call", effects: {} }, "heartbeat", "complete")
+      { label: "调查来电线索", next: "call", effects: {} }, "heartbeat", "complete")
   ];
   return { start: "bridge", characters, chapters, nodes };
 })();
