@@ -72,6 +72,13 @@ class PatrolDigestTests(unittest.TestCase):
             self.assertEqual(self.run_cli("--out", str(output)).stdout, "")
             self.assertEqual(output.read_text(encoding="utf-8"), expected)
 
+    def test_protect_source_report(self):
+        self.report("a.md", "# My report")
+        path = self.folder / "a.md"
+        result = self.run_cli("--out", str(path), check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(path.read_text(encoding="utf-8"), "# My report")
+
     def test_missing_folder(self):
         self.folder = self.folder / "missing"
         result = self.run_cli(check=False)
