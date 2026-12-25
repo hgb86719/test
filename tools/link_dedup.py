@@ -6,27 +6,36 @@ import sys
 from urllib.parse import unquote_plus, urlsplit, urlunsplit
 
 
-URL = re.compile(r"""\bhttps?://[^\s<>"`]+""", re.IGNORECASE)
+URL_START = re.compile(r"\bhttps?://", re.IGNORECASE)
 CLOSERS = {")": "(", "]": "[", "}": "{"}
 
 
-def strip_punctuation(url):
-    # Keep balanced delimiters in paths and IPv6 hosts.
-    excess = {end: url.count(end) - url.count(start) for end, start in CLOSERS.items()}
-    length = len(url)
-    while length:
-        char = url[length - 1]
-        if excess.get(char, 0) > 0:
-            excess[char] -= 1
-        elif char not in ".,;:!?'*”’":
+def extract_urls(line):
+    position = 0
+    while True:
+        match = URL_START.search(line, position)
+        if not match:
             break
-        length -= 1
-    return url[:length]
+        position = match.end()
+        stack = []
+        while position < len(line):
+            char = line[position]
+            if char.isspace() or char in '<>"`':
+                break
+            if char in ",;" and URL_START.match(line, position + 1):
+                break
+            if char in CLOSERS:
+                if not stack or stack.pop() != CLOSERS[char]:
+                    break
+            elif char in "([{":
+                stack.append(char)
+            position += 1
+        yield line[match.start():position]
 
 
 def normalize_url(raw):
     try:
-        parts = urlsplit(strip_punctuation(raw))
+        parts = urlsplit(raw.rstrip(".,;:!?'*”’"))
     except ValueError:
         return None
     if not parts.hostname:
@@ -60,8 +69,8 @@ def main():
     total = 0
     try:
         for line in input_lines(args.files):
-            for match in URL.finditer(line):
-                url = normalize_url(match.group())
+            for raw in extract_urls(line):
+                url = normalize_url(raw)
                 if not url:
                     continue
                 total += 1

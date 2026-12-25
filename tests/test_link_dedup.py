@@ -25,10 +25,12 @@ class LinkDedupTests(unittest.TestCase):
         )
 
     def test_trailing_punctuation(self):
-        self.assertEqual(
-            normalize_url("http://EXAMPLE.org/Article_(A))."),
-            "http://example.org/Article_(A)",
-        )
+        result = run_cli(stdin="[article](http://EXAMPLE.org/Article_(A)).")
+        self.assertEqual(result.stdout, "http://example.org/Article_(A)\n")
+
+    def test_adjacent_links(self):
+        result = run_cli(stdin="[a](https://a.org),[b](https://b.org)")
+        self.assertEqual(result.stdout, "https://a.org\nhttps://b.org\n")
 
     def test_tracking_parameters(self):
         self.assertEqual(
