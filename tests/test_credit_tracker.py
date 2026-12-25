@@ -83,6 +83,12 @@ class CreditTrackerTests(unittest.TestCase):
             self.data.write_text(contents)
             self.assertEqual(self.cli("check").stdout.strip(), "OK")
 
+    @unittest.skipUnless(sys.platform != "win32", "POSIX file permissions")
+    def test_private_file_stays_private(self):
+        self.data.touch(mode=0o600)
+        self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-01-02")
+        self.assertEqual(self.data.stat().st_mode & 0o077, 0)
+
     def test_invalid_dates(self):
         result = self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-02-29",
                           status=2)

@@ -64,6 +64,7 @@ def save_credits(path, credits):
     content = json.dumps(credits, indent=2, ensure_ascii=False)
     with TemporaryDirectory(dir=path.parent) as directory:
         temporary = Path(directory) / path.name
+        temporary.touch(mode=0o600)
         temporary.write_text(content + "\n", encoding="utf-8")
         temporary.replace(path)
 
