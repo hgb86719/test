@@ -59,6 +59,13 @@ class PatrolDigestTests(unittest.TestCase):
         self.assertIn("- <https://a.org/a!>", result)
         self.assertIn("Total links: 2", result)
 
+    def test_adjacent_markdown_destinations(self):
+        self.report("a.md", "[search](https://a.org/?time=[12:30]&zone=UTC)[1](https://b.org)")
+        result = self.run_cli().stdout
+        self.assertIn("- <https://a.org/?time=[12:30]&zone=UTC>", result)
+        self.assertIn("- <https://b.org>", result)
+        self.assertIn("Total links: 2", result)
+
     def test_findings(self):
         matches = ["干货", "缺口", "GaP", "FINDING", "Useful", "免费", "Free Credit gap"]
         self.report("one.md", "ordinary text\n- " + "\n".join(matches))

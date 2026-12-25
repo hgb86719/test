@@ -13,7 +13,9 @@ H1 = re.compile(r"^ {0,3}#[ \t]+(.+?)\s*$", re.MULTILINE)
 URL_CHAR = r"""[^\s<>"'“”‘’\x60\[\]，。；！？（）]"""
 BRACKETED = r"\[[0-9a-f:.]+\]"
 URL = re.compile(
-    rf"<(https?://[^\s<>]+)>|https?://(?:{BRACKETED}|{URL_CHAR})+",
+    r"<(?P<autolink>https?://[^\s<>]+)>"
+    r"|(?<=\]\()(?P<destination>https?://(?:[^\s()<>]|\([^\s()<>]*\))+)(?=\))"
+    rf"|https?://(?:{BRACKETED}|{URL_CHAR})+",
     re.IGNORECASE,
 )
 FINDING = re.compile(r"干货|缺口|gap|finding|useful|免费|free credit", re.IGNORECASE)
@@ -22,8 +24,8 @@ FINDING = re.compile(r"干货|缺口|gap|finding|useful|免费|free credit", re.
 def source_links(text):
     links = {}
     for match in URL.finditer(text):
-        if match[1]:
-            links[match[1]] = None
+        if match.lastgroup:
+            links[match[match.lastgroup]] = None
             continue
         url = match.group()
         # A trailing citation like [1:2] can resemble an IPv6 literal.
