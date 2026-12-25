@@ -89,6 +89,13 @@ class CreditTrackerTests(unittest.TestCase):
         self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-01-02")
         self.assertEqual(self.data.stat().st_mode & 0o077, 0)
 
+    @unittest.skipIf(sys.platform == "win32", "symlinks may require privileges")
+    def test_update_through_symlink(self):
+        self.data.symlink_to("target.json")
+        self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-01-02")
+        self.assertTrue(self.data.is_symlink())
+        self.assertIn("Trial", self.cli("--file", "target.json", "list").stdout)
+
     def test_invalid_dates(self):
         result = self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-02-29",
                           status=2)

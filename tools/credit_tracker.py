@@ -92,6 +92,7 @@ def report(credits, today, limit, checking):
 def main():
     args = parse_args()
     try:
+        args.file = args.file.resolve()
         credits = load_credits(args.file)
         if args.command == "list":
             return report(credits, args.today, args.within, checking=False)
@@ -108,7 +109,7 @@ def main():
         else:
             raise ValueError(f"unknown credit {args.name!r}")
         save_credits(args.file, credits)
-    except (OSError, ValueError, argparse.ArgumentTypeError) as error:
+    except (OSError, RuntimeError, ValueError, argparse.ArgumentTypeError) as error:
         raise SystemExit(f"{args.file}: {error}") from None
     return 0
 
