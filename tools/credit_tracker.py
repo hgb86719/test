@@ -3,9 +3,9 @@
 import argparse
 import json
 import sys
+from contextlib import contextmanager
 from datetime import date
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 
 def parse_date(value):
@@ -61,13 +61,27 @@ def load_credits(path):
     return credits
 
 
-def save_credits(path, credits):
-    content = json.dumps(credits, indent=2, ensure_ascii=False)
-    with TemporaryDirectory(dir=path.parent) as directory:
-        temporary = Path(directory) / path.name
+@contextmanager
+def edit_credits(path):
+    # Reserve the staging directory before reading so writers can't lose edits.
+    directory = path.with_name(f".{path.name}.lock")
+    try:
+        directory.mkdir(mode=0o700)
+    except FileExistsError:
+        raise ValueError(f"credit file busy, check {directory} and retry") from None
+
+    temporary = directory / "pending.json"
+    try:
+        credits = load_credits(path)
+        yield credits
+        content = json.dumps(credits, indent=2, ensure_ascii=False)
         temporary.touch(mode=0o600)
         temporary.write_text(content + "\n", encoding="utf-8")
         temporary.replace(path)
+    finally:
+        if temporary.exists():
+            temporary.unlink()
+        directory.rmdir()
 
 
 def report(credits, today, limit, checking):
@@ -94,22 +108,21 @@ def main():
     args = parse_args()
     try:
         args.file = args.file.resolve()
-        credits = load_credits(args.file)
         if args.command == "list":
-            return report(credits, args.today, args.within, checking=False)
+            return report(load_credits(args.file), args.today, args.within, checking=False)
         if args.command == "check":
-            return report(credits, args.today, args.days, checking=True)
-        if args.command == "add":
-            credits[args.name] = {
-                "amount": args.amount,
-                "expires": args.expires.isoformat(),
-                "note": args.note,
-            }
-        elif args.name in credits:
-            del credits[args.name]
-        else:
-            raise ValueError(f"unknown credit {args.name!r}")
-        save_credits(args.file, credits)
+            return report(load_credits(args.file), args.today, args.days, checking=True)
+        with edit_credits(args.file) as credits:
+            if args.command == "add":
+                credits[args.name] = {
+                    "amount": args.amount,
+                    "expires": args.expires.isoformat(),
+                    "note": args.note,
+                }
+            elif args.name in credits:
+                del credits[args.name]
+            else:
+                raise ValueError(f"unknown credit {args.name!r}")
     except (OSError, RuntimeError, ValueError, argparse.ArgumentTypeError) as error:
         print(f"{args.file}: {error}", file=sys.stderr)
         return 2

@@ -22,4 +22,8 @@ Use `--note TEXT` to store a note.
 `check` defaults to 7 days, prints one warning per due entry and exits 1,
 or prints `OK` and exits 0. Use `--today YYYY-MM-DD` to override the local date.
 
+Errors exit 2. If another edit is in progress, retry after it finishes.
+After a crash, verify no writer is running before moving the leftover
+lock directory (by default `.credits.json.lock`) aside.
+
 Run the tests with `python3 -m unittest discover -s tests -v`.

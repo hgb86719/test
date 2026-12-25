@@ -102,6 +102,16 @@ class CreditTrackerTests(unittest.TestCase):
         self.assertIn("credits.json", result.stderr)
         self.assertEqual(result.stdout, "")
 
+    def test_busy_file_rejects_second_writer(self):
+        lock = self.cwd / ".credits.json.lock"
+        lock.mkdir()
+        args = ("add", "Trial", "--amount", "$5", "--expires", "2027-01-02")
+        self.assertIn("busy", self.cli(*args, status=2).stderr)
+        self.assertFalse(self.data.exists())
+        lock.rmdir()
+        self.cli(*args)
+        self.assertFalse(lock.exists())
+
     def test_invalid_dates(self):
         result = self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-02-29",
                           status=2)
