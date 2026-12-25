@@ -112,6 +112,12 @@ class CreditTrackerTests(unittest.TestCase):
         self.cli(*args)
         self.assertFalse(lock.exists())
 
+    def test_invalid_parent_cannot_redirect_edits(self):
+        self.data.write_text("{}")
+        self.cli("--file", "missing/../credits.json", "add", "Trial",
+                 "--amount", "$5", "--expires", "2027-01-02", status=2)
+        self.assertEqual(self.data.read_text(), "{}")
+
     def test_invalid_dates(self):
         result = self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-02-29",
                           status=2)

@@ -107,12 +107,13 @@ def report(credits, today, limit, checking):
 def main():
     args = parse_args()
     try:
-        args.file = args.file.resolve()
         if args.command == "list":
             return report(load_credits(args.file), args.today, args.within, checking=False)
         if args.command == "check":
             return report(load_credits(args.file), args.today, args.days, checking=True)
-        with edit_credits(args.file) as credits:
+        # Keep the original path for filesystem validation unless following a link.
+        path = args.file.resolve() if args.file.is_symlink() else args.file
+        with edit_credits(path) as credits:
             if args.command == "add":
                 credits[args.name] = {
                     "amount": args.amount,
