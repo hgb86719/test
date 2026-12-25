@@ -42,6 +42,10 @@ class PatrolDigestTests(unittest.TestCase):
         self.assertEqual(result.count("- <http://b.org>"), 1)
         self.assertIn("Total links: 3", result)
 
+    def test_ipv6_link(self):
+        self.report("a.md", "[local](http://[::1]:8080/report)")
+        self.assertIn("- <http://[::1]:8080/report>", self.run_cli().stdout)
+
     def test_findings(self):
         matches = ["干货", "缺口", "GaP", "FINDING", "Useful", "免费", "Free Credit gap"]
         self.report("one.md", "ordinary text\n- " + "\n".join(matches))
