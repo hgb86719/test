@@ -7,6 +7,7 @@ from urllib.parse import unquote_plus, urlsplit, urlunsplit
 
 
 URL_START = re.compile(r"\bhttps?://", re.IGNORECASE)
+TRAILING = re.compile(r"""[.,;:!?'*”’)}\]]*(?:[\s<>"`]|$)""")
 CLOSERS = {")": "(", "]": "[", "}": "{"}
 
 
@@ -17,15 +18,25 @@ def extract_urls(line):
         if not match:
             break
         position = match.end()
+        angle_link = match.start() > 0 and line[match.start() - 1] == "<"
+        markdown_link = line.endswith("](", 0, match.start())
+        in_query = False
         stack = []
         while position < len(line):
             char = line[position]
             if char.isspace() or char in '<>"`':
                 break
-            if char in ",;" and URL_START.match(line, position + 1):
-                break
+            if char in "?#":
+                in_query = True
+            if char in ",;" and not (angle_link or markdown_link or in_query):
+                if URL_START.match(line, position + 1):
+                    break
             if char in CLOSERS:
-                if not stack or stack.pop() != CLOSERS[char]:
+                if stack and stack[-1] == CLOSERS[char]:
+                    stack.pop()
+                elif markdown_link and char == ")":
+                    break
+                elif not angle_link and TRAILING.match(line, position + 1):
                     break
             elif char in "([{":
                 stack.append(char)
