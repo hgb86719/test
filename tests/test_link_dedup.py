@@ -44,8 +44,11 @@ class LinkDedupTests(unittest.TestCase):
                                         "https://a.org/?list=x;https://b.org\n")
 
     def test_url_as_markdown_label(self):
-        result = run_cli(stdin="[https://a.org](https://b.org)")
-        self.assertEqual(result.stdout, "https://a.org\nhttps://b.org\n")
+        for line in ("[https://a.org](https://b.org)", "[https://a.org]:https://b.org",
+                     "[https://a.org]|[https://b.org]"):
+            with self.subTest(line=line):
+                result = run_cli(stdin=line)
+                self.assertEqual(result.stdout, "https://a.org\nhttps://b.org\n")
 
     def test_adjacent_links(self):
         result = run_cli(stdin="[a](https://a.org),[b](https://b.org)")

@@ -18,8 +18,10 @@ def extract_urls(line):
         if not match:
             break
         position = match.end()
-        angle_link = match.start() > 0 and line[match.start() - 1] == "<"
-        markdown_link = line.endswith("](", 0, match.start())
+        prefix = line[max(0, match.start() - 2):match.start()]
+        angle_link = prefix.endswith("<")
+        markdown_link = prefix == "]("
+        bracketed = prefix.endswith("[")
         in_query = False
         stack = []
         while position < len(line):
@@ -34,7 +36,7 @@ def extract_urls(line):
             if char in CLOSERS:
                 if stack and stack[-1] == CLOSERS[char]:
                     stack.pop()
-                elif markdown_link and char == ")":
+                elif (markdown_link and char == ")") or (bracketed and char == "]"):
                     break
                 elif not angle_link and line.startswith(("](", "]["), position):
                     break
