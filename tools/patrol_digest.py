@@ -5,6 +5,7 @@ from datetime import date
 from ipaddress import IPv6Address
 from pathlib import Path
 import re
+import string
 import sys
 
 
@@ -13,6 +14,7 @@ H1 = re.compile(r"^ {0,3}#[ \t]+(.+?)\s*$", re.MULTILINE)
 URL_CHAR = r"""[^\s<>"'“”‘’\x60\[\]，。；！？（）]"""
 BRACKETED = r"\[[0-9a-f:.]+\]"
 DEST_CHAR = r"(?:\\[^\s]|[^\s()<>\\])"
+MARKDOWN_ESCAPE = re.compile(rf"\\([{re.escape(string.punctuation)}])")
 URL = re.compile(
     r"<(?P<autolink>https?://[^\s<>]+)>"
     rf"|(?<=\]\()(?P<destination>https?://(?:{DEST_CHAR}|\({DEST_CHAR}*\))+)(?=\))"
@@ -26,7 +28,8 @@ def source_links(text):
     links = {}
     for match in URL.finditer(text):
         if match["destination"]:
-            url = re.sub(r"\\([()\\])", r"\1", match["destination"])
+            url = MARKDOWN_ESCAPE.sub(r"\1", match["destination"])
+            url = url.replace("<", "%3C").replace(">", "%3E")
             links[url] = None
             continue
         if match["autolink"]:

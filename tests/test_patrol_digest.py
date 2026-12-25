@@ -72,6 +72,12 @@ class PatrolDigestTests(unittest.TestCase):
         self.assertIn("- <https://a.org/a)b(c>", result)
         self.assertIn("Total links: 1", result)
 
+    def test_escape_autolink_delimiters(self):
+        self.report("a.md", r"[source](https://a.org/\<tag\>/x) <https://a.org/%3Ctag%3E/x>")
+        result = self.run_cli().stdout
+        self.assertIn("- <https://a.org/%3Ctag%3E/x>", result)
+        self.assertIn("Total links: 1", result)
+
     def test_findings(self):
         matches = ["干货", "缺口", "GaP", "FINDING", "Useful", "免费", "Free Credit gap"]
         self.report("one.md", "ordinary text\n- " + "\n".join(matches))
