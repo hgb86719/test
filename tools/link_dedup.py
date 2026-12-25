@@ -36,7 +36,7 @@ def extract_urls(line):
                     stack.pop()
                 elif markdown_link and char == ")":
                     break
-                elif not angle_link and TRAILING.match(line, position + 1):
+                elif not angle_link and (char == "]" or TRAILING.match(line, position + 1)):
                     break
             elif char in "([{":
                 stack.append(char)
