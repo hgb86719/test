@@ -42,7 +42,13 @@ def normalize_url(raw):
         return None
 
     userinfo, separator, host_port = parts.netloc.rpartition("@")
-    netloc = userinfo + separator + host_port.lower()
+    if host_port.startswith("["):
+        # IPv6 zone identifiers can name case-sensitive network interfaces.
+        address, percent, zone = host_port.partition("%")
+        host_port = address.lower() + percent + zone
+    else:
+        host_port = host_port.lower()
+    netloc = userinfo + separator + host_port
     # Decode only keys so retained parameters keep their original encoding.
     query = "&".join(
         field for field in parts.query.split("&")

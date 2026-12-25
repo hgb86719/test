@@ -24,6 +24,10 @@ class LinkDedupTests(unittest.TestCase):
             "https://User@example.org:8443/Case",
         )
 
+    def test_scoped_ipv6(self):
+        result = run_cli(stdin="http://[FE80::1%25Eth0]:8080/")
+        self.assertEqual(result.stdout, "http://[fe80::1%25Eth0]:8080/\n")
+
     def test_trailing_punctuation(self):
         result = run_cli(stdin="[article](http://EXAMPLE.org/Article_(A)).")
         self.assertEqual(result.stdout, "http://example.org/Article_(A)\n")
