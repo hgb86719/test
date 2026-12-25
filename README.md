@@ -18,3 +18,33 @@ The CLI recursively scans UTF-8 `.md` files. The optional date matches
 `2026-03-05` or `20260305` anywhere in the path. Omit `--out` to print
 the digest to stdout. The totals count reports before and after filtering
 and sum each report’s unique links and matching lines.
+
+# Credit tracker
+
+Track free credits with Python 3.7+ and the standard library. Run these examples
+from the repository root. Single quotes keep the shell from expanding dollar amounts.
+
+```sh
+python3 tools/credit_tracker.py add Devin --amount '$200' --expires 2027-01-24
+python3 tools/credit_tracker.py add Hyperset --amount '100 credits' --expires 2027-01-03
+python3 tools/credit_tracker.py add Boson --amount '$10' --expires 2027-12-25
+python3 tools/credit_tracker.py list
+python3 tools/credit_tracker.py --today 2027-01-01 list --within 7
+python3 tools/credit_tracker.py check --days 14
+python3 tools/credit_tracker.py remove Boson
+```
+
+The tracker uses `credits.json` in the current directory. Pass `--file PATH`
+to choose another file. Repeat `add` with the same name to replace an entry.
+Use `--note TEXT` to store a note.
+
+`list` sorts by expiry and shows negative days for expired credits. Both
+`--within` and `check` include expired credits and the last day of the window.
+`check` defaults to 7 days, prints one warning per due entry and exits 1,
+or prints `OK` and exits 0. Use `--today YYYY-MM-DD` to override the local date.
+
+Errors exit 2. If another edit is in progress, retry after it finishes.
+After a crash, verify no writer is running before moving the leftover
+lock directory (by default `.credits.json.lock`) aside.
+
+Run the tests with `python3 -m unittest discover -s tests -v`.
