@@ -33,6 +33,9 @@ class LinkDedupTests(unittest.TestCase):
         self.assertEqual(result.stdout, "http://example.org/Article_(A)\n")
 
     def test_internal_punctuation(self):
+        result = run_cli(stdin="https://a.org?q=x]y [b](https://b.org?q=x]y)")
+        self.assertEqual(result.stdout, "https://a.org?q=x]y\nhttps://b.org?q=x]y\n")
+
         result = run_cli(stdin="<https://a.org/a)b> https://a.org/a)b "
                                "<https://a.org/?list=x,https://b.org> "
                                "https://a.org/?list=x;https://b.org")
