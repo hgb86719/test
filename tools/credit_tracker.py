@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import sys
 from datetime import date
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -110,7 +111,8 @@ def main():
             raise ValueError(f"unknown credit {args.name!r}")
         save_credits(args.file, credits)
     except (OSError, RuntimeError, ValueError, argparse.ArgumentTypeError) as error:
-        raise SystemExit(f"{args.file}: {error}") from None
+        print(f"{args.file}: {error}", file=sys.stderr)
+        return 2
     return 0
 
 

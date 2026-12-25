@@ -96,6 +96,12 @@ class CreditTrackerTests(unittest.TestCase):
         self.assertTrue(self.data.is_symlink())
         self.assertIn("Trial", self.cli("--file", "target.json", "list").stdout)
 
+    def test_malformed_file_is_a_check_error(self):
+        self.data.write_text("{")
+        result = self.cli("check", status=2)
+        self.assertIn("credits.json", result.stderr)
+        self.assertEqual(result.stdout, "")
+
     def test_invalid_dates(self):
         result = self.cli("add", "Trial", "--amount", "$5", "--expires", "2027-02-29",
                           status=2)
