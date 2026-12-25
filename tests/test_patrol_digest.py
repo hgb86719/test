@@ -66,6 +66,12 @@ class PatrolDigestTests(unittest.TestCase):
         self.assertIn("- <https://b.org>", result)
         self.assertIn("Total links: 2", result)
 
+    def test_escaped_parentheses_in_destination(self):
+        self.report("a.md", r"[source](https://a.org/a\)b\(c) <https://a.org/a)b(c>")
+        result = self.run_cli().stdout
+        self.assertIn("- <https://a.org/a)b(c>", result)
+        self.assertIn("Total links: 1", result)
+
     def test_findings(self):
         matches = ["干货", "缺口", "GaP", "FINDING", "Useful", "免费", "Free Credit gap"]
         self.report("one.md", "ordinary text\n- " + "\n".join(matches))
