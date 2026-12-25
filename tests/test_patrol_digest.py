@@ -46,6 +46,12 @@ class PatrolDigestTests(unittest.TestCase):
         self.report("a.md", "[local](http://[::1]:8080/report)")
         self.assertIn("- <http://[::1]:8080/report>", self.run_cli().stdout)
 
+    def test_autolinks_preserve_punctuation(self):
+        self.report("a.md", "<https://a.org/a!> <https://a.org/a>")
+        result = self.run_cli().stdout
+        self.assertIn("- <https://a.org/a!>", result)
+        self.assertIn("Total links: 2", result)
+
     def test_findings(self):
         matches = ["干货", "缺口", "GaP", "FINDING", "Useful", "免费", "Free Credit gap"]
         self.report("one.md", "ordinary text\n- " + "\n".join(matches))
