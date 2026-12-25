@@ -43,8 +43,10 @@ class PatrolDigestTests(unittest.TestCase):
         self.assertIn("Total links: 3", result)
 
     def test_ipv6_link(self):
-        self.report("a.md", "[local](http://[::1]:8080/report)")
-        self.assertIn("- <http://[::1]:8080/report>", self.run_cli().stdout)
+        self.report("a.md", "[local](http://[::1]:8080/report) https://a.org/doc[1]")
+        result = self.run_cli().stdout
+        self.assertIn("- <http://[::1]:8080/report>", result)
+        self.assertIn("- <https://a.org/doc>", result)
 
     def test_autolinks_preserve_punctuation(self):
         self.report("a.md", "<https://a.org/a!> <https://a.org/a>")
